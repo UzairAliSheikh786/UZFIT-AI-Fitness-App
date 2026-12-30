@@ -119,3 +119,7 @@ android/
    Colors and themes are duplicated in `res/values/` (light) and `res/values-night/` (dark). Calling `AppCompatDelegate.setDefaultNightMode(...)` automatically swaps them.
 7. **Why is `10.0.2.2` used as the default emulator API URL?**  
    Inside the Android Emulator, `127.0.0.1` refers to the emulator itself; `10.0.2.2` routes to the host computer's `localhost`.
+
+## Search Keywords
+
+android, android-development, java, xml-layouts, fitness-app, ai-fitness, workout-tracker, material-design, sqlite, sharedpreferences, mobile-app-development
