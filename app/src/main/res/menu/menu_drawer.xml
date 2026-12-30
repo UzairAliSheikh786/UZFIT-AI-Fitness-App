@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_dashboard"
+            android:icon="@drawable/ic_cat_all"
+            android:title="Dashboard" />
+        <item
+            android:id="@+id/nav_exercises"
+            android:icon="@drawable/ic_ex_squat"
+            android:title="@string/card_exercises" />
+        <item
+            android:id="@+id/nav_log_workout"
+            android:icon="@drawable/ic_add"
+            android:title="@string/menu_log_workout" />
+        <item
+            android:id="@+id/nav_ai_coach"
+            android:icon="@drawable/ic_coach"
+            android:title="@string/card_ai_coach" />
+        <item
+            android:id="@+id/nav_biomechanics"
+            android:icon="@drawable/ic_chart"
+            android:title="@string/card_biomechanics" />
+    </group>
+
+    <item android:title="Tools &amp; Integrations">
+        <menu>
+            <item
+                android:id="@+id/nav_api_demo"
+                android:icon="@drawable/ic_cloud"
+                android:title="@string/menu_api_demo" />
+            <item
+                android:id="@+id/nav_webview"
+                android:icon="@drawable/ic_web"
+                android:title="@string/menu_webview" />
+            <item
+                android:id="@+id/nav_map"
+                android:icon="@drawable/ic_map"
+                android:title="@string/menu_map" />
+        </menu>
+    </item>
+
+    <item android:title="Account">
+        <menu>
+            <item
+                android:id="@+id/nav_profile"
+                android:icon="@drawable/ic_person"
+                android:title="@string/card_profile" />
+            <item
+                android:id="@+id/nav_logout"
+                android:icon="@drawable/ic_logout"
+                android:title="@string/menu_logout" />
+        </menu>
+    </item>
+</menu>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".UZFITApp"
+        android:allowBackup="true"
+        android:icon="@drawable/ic_uzfit_logo"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_uzfit_logo"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.UZFIT"
+        android:usesCleartextTraffic="true">
+
+        <!-- Splash / Launcher Activity -->
+        <activity
+            android:name=".activities.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.UZFIT.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Authentication Activities (Assignment 2) -->
+        <activity
+            android:name=".activities.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.ForgotPasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.ResetPasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Main Hub with Navigation Drawer & Tabs (Assignment 2 & 3) -->
+        <activity
+            android:name=".activities.DashboardActivity"
+            android:exported="false" />
+
+        <!-- Exercises, Workouts, Coach & Biomechanics (Assignment 3 & 4) -->
+        <activity
+            android:name=".activities.ExerciseListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LogWorkoutActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.AiCoachActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.BiomechanicsActivity"
+            android:exported="false" />
+
+        <!-- REST API, WebView, Maps & Profile (Assignment 4) -->
+        <activity
+            android:name=".activities.ApiDemoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.WebViewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.MapActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+    </application>
+</manifest>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/ctx_view_cues"
+        android:title="View Form Cues" />
+    <item
+        android:id="@+id/ctx_log_exercise"
+        android:title="Log This Exercise" />
+    <item
+        android:id="@+id/ctx_toggle_fav"
+        android:title="Toggle Favorite" />
+</menu>

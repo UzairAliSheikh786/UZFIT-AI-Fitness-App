@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.UZFIT" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/uz_accent</item>
+        <item name="colorPrimaryVariant">@color/uz_accent_dark</item>
+        <item name="colorOnPrimary">@color/uz_on_accent</item>
+        <item name="colorSecondary">@color/uz_gold</item>
+        <item name="colorOnSecondary">@color/uz_on_accent</item>
+        <item name="android:colorBackground">@color/uz_bg</item>
+        <item name="colorSurface">@color/uz_surface</item>
+        <item name="colorOnSurface">@color/uz_text_primary</item>
+        <item name="android:statusBarColor">@color/uz_bg</item>
+        <item name="android:navigationBarColor">@color/uz_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/uz_text_primary</item>
+        <item name="android:textColorSecondary">@color/uz_text_secondary</item>
+    </style>
+
+    <style name="Theme.UZFIT.Splash" parent="Theme.UZFIT">
+        <item name="android:windowBackground">@color/uz_splash_bg</item>
+        <item name="android:statusBarColor">@color/uz_splash_bg</item>
+        <item name="android:navigationBarColor">@color/uz_splash_bg</item>
+    </style>
+</resources>

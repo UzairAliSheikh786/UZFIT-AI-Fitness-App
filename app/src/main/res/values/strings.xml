@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UZFIT</string>
+    <string name="app_full_name">UZFIT — AI-Powered Fitness &amp; Biomechanics Platform</string>
+    <string name="app_tagline">Move Smarter. Train Better.</string>
+
+    <!-- Auth -->
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to access your workouts, coach, and progress</string>
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Start tracking workouts and form analytics</string>
+    <string name="forgot_title">Forgot Password</string>
+    <string name="forgot_subtitle">Generate a demo verification code to reset your password</string>
+    <string name="reset_title">Reset Password</string>
+    <string name="reset_subtitle">Enter your 6-digit code and choose a new password</string>
+
+    <string name="hint_full_name">Full Name</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="hint_reset_code">6-Digit Reset Code</string>
+
+    <string name="btn_login">Sign In</string>
+    <string name="btn_register">Create Account</string>
+    <string name="btn_fill_demo">Use Demo Account</string>
+    <string name="btn_send_code">Generate Reset Code</string>
+    <string name="btn_reset_password">Update Password</string>
+    <string name="btn_logout">Logout</string>
+    <string name="link_forgot">Forgot Password?</string>
+    <string name="link_go_register">New here? Create an account</string>
+    <string name="link_go_login">Already have an account? Sign in</string>
+
+    <!-- Dashboard -->
+    <string name="tab_overview">Overview</string>
+    <string name="tab_workouts">Workouts</string>
+    <string name="tab_progress">Progress</string>
+
+    <string name="card_workout_plans">Workout Plans</string>
+    <string name="card_ai_coach">AI Fitness Coach</string>
+    <string name="card_progress">Progress Tracking</string>
+    <string name="card_exercises">Exercise Library</string>
+    <string name="card_biomechanics">Body &amp; Biomechanics</string>
+    <string name="card_profile">Profile</string>
+
+    <!-- Menus -->
+    <string name="menu_refresh">Refresh</string>
+    <string name="menu_theme">Toggle Theme</string>
+    <string name="menu_api_demo">REST API Demo</string>
+    <string name="menu_webview">UZFIT Info Web</string>
+    <string name="menu_map">Fitness Location</string>
+    <string name="menu_log_workout">Log Workout</string>
+    <string name="menu_logout">Logout</string>
+
+    <!-- Drawer Labels -->
+    <string name="drawer_open">Open navigation drawer</string>
+    <string name="drawer_close">Close navigation drawer</string>
+
+    <!-- Common -->
+    <string name="demo_credentials_note">Demo Login: demo@uzfit.app / uzfit1234</string>
+    <string name="data_source_local">Data Source: Local App Data (Internal + SQLite)</string>
+    <string name="error_empty_fields">Please complete all required fields.</string>
+    <string name="error_invalid_email">Please enter a valid email address.</string>
+    <string name="error_short_password">Password must be at least 6 characters.</string>
+    <string name="error_password_mismatch">Passwords do not match.</string>
+</resources>

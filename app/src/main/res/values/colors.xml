@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Theme Palette -->
+    <color name="uz_bg">#F4F6F8</color>
+    <color name="uz_surface">#FFFFFF</color>
+    <color name="uz_surface_alt">#EBF0F4</color>
+    <color name="uz_border">#D5DDE5</color>
+
+    <color name="uz_text_primary">#0E141B</color>
+    <color name="uz_text_secondary">#4B5563</color>
+    <color name="uz_text_muted">#6B7280</color>
+
+    <color name="uz_accent">#059669</color>
+    <color name="uz_accent_dark">#047857</color>
+    <color name="uz_accent_soft">#D1FAE5</color>
+    <color name="uz_gold">#D97706</color>
+    <color name="uz_gold_soft">#FEF3C7</color>
+
+    <color name="uz_danger">#DC2626</color>
+    <color name="uz_on_accent">#FFFFFF</color>
+    <color name="uz_splash_bg">#0B0E11</color>
+</resources>

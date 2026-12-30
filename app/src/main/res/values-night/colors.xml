@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Theme Palette (Primary UZFIT Charcoal + Emerald + Gold) -->
+    <color name="uz_bg">#0B0E11</color>
+    <color name="uz_surface">#141920</color>
+    <color name="uz_surface_alt">#1C232D</color>
+    <color name="uz_border">#283240</color>
+
+    <color name="uz_text_primary">#F8FAFC</color>
+    <color name="uz_text_secondary">#9CA3AF</color>
+    <color name="uz_text_muted">#6B7280</color>
+
+    <color name="uz_accent">#10B981</color>
+    <color name="uz_accent_dark">#059669</color>
+    <color name="uz_accent_soft">#0D2F24</color>
+    <color name="uz_gold">#F59E0B</color>
+    <color name="uz_gold_soft">#31240A</color>
+
+    <color name="uz_danger">#EF4444</color>
+    <color name="uz_on_accent">#07130E</color>
+    <color name="uz_splash_bg">#0B0E11</color>
+</resources>

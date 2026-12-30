@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/opt_refresh"
+        android:title="@string/menu_refresh"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/opt_theme"
+        android:title="@string/menu_theme"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/opt_api"
+        android:title="@string/menu_api_demo"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/opt_webview"
+        android:title="@string/menu_webview"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/opt_logout"
+        android:title="@string/menu_logout"
+        app:showAsAction="never" />
+</menu>
