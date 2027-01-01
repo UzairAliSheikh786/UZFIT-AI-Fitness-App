@@ -125,3 +125,7 @@ BS Software Engineering Student
 ---
 
 *Built for learning, experimentation, and continuous improvement.*
+
+## Search Keywords
+
+android, android-app, android-development, java, java-android, xml-layouts, android-studio, fitness-app, workout-tracker, exercise-library, fitness-tracking, workout-logging, workout-history, progress-tracking, sqlite, sharedpreferences, material-design, constraintlayout, listview, gridview, adapters, android-fragments, android-activities, intents, webview, map-integration, httpurlconnection, rest-api, json-parsing, gradle, dark-mode, mobile-application, software-engineering, academic-project
