@@ -64,16 +64,10 @@ UZFIT is an Android fitness application developed as a Java and XML-based softwa
 4. Allow Gradle to sync and download dependencies.
 5. Run the app on an emulator or a connected Android device.
 
-Command-line build (from the repository root):
+Command-line build (from the repository root, after installing Gradle 8.7 and Android SDK 34):
 
 ```bash
-./gradlew assembleDebug
-```
-
-On Windows:
-
-```bat
-gradlew.bat assembleDebug
+gradle assembleDebug
 ```
 
 The project uses **compileSdk 34**, **minSdk 24**, and **targetSdk 34**. Android Studio may request the Android 14 (API 34) SDK platform.
@@ -99,8 +93,10 @@ You can also use the in-app demo account option where available. These are demon
 - Authentication and password recovery are academic/demo flows; do not use real passwords or personal information.
 - The AI Coach is rule-based guidance, not a trained AI model or medical advice.
 - Sample workout content and API fallback data are illustrative.
-- The current manifest permits cleartext traffic for local HTTP development. Before any production release, use HTTPS, review network security configuration, and remove unnecessary cleartext access.
-- Review Android backup/data-extraction rules before storing real user data.
+- Cleartext networking is disabled by default. The network security configuration permits HTTP only to the Android emulator host `10.0.2.2` for the local demo API; use HTTPS for every non-local backend.
+- Android app backup is disabled to reduce exposure of local demo account and workout data.
+- Local demo passwords are stored as salted PBKDF2 hashes. Existing plaintext demo records are upgraded after a successful login; authentication remains local-only and is not production identity management.
+- The WebView accepts HTTPS pages and the bundled local guide only; mixed content and insecure HTTP navigation are blocked.
 - No production security audit or complete automated device-test run is claimed in this repository.
 
 ## Testing Checklist
