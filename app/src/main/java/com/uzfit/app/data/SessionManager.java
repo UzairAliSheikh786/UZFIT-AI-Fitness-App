@@ -10,10 +10,11 @@ import org.json.JSONObject;
 
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.Locale;
 
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Manages local demo accounts, session state, profile information and preferences.
@@ -99,20 +100,30 @@ public class SessionManager {
     }
 
     private String hashPassword(String password, String saltText) {
-        PBEKeySpec spec = null;
+        byte[] passwordBytes = password.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         try {
             byte[] salt = Base64.decode(saltText, Base64.NO_WRAP);
-            spec = new PBEKeySpec(password.toCharArray(), salt,
-                    PBKDF2_ITERATIONS, HASH_BYTES * 8);
-            byte[] hash = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
-                    .generateSecret(spec).getEncoded();
-            return Base64.encodeToString(hash, Base64.NO_WRAP);
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(passwordBytes, "HmacSHA256"));
+
+            // PBKDF2 block index 1, encoded as four big-endian bytes.
+            byte[] saltBlock = new byte[salt.length + 4];
+            System.arraycopy(salt, 0, saltBlock, 0, salt.length);
+            saltBlock[salt.length + 3] = 1;
+
+            byte[] u = mac.doFinal(saltBlock);
+            byte[] derived = u.clone();
+            for (int i = 1; i < PBKDF2_ITERATIONS; i++) {
+                u = mac.doFinal(u);
+                for (int j = 0; j < derived.length; j++) {
+                    derived[j] ^= u[j];
+                }
+            }
+            return Base64.encodeToString(derived, Base64.NO_WRAP);
         } catch (Exception e) {
             throw new IllegalStateException("Password hashing is unavailable", e);
         } finally {
-            if (spec != null) {
-                spec.clearPassword();
-            }
+            Arrays.fill(passwordBytes, (byte) 0);
         }
     }
 
