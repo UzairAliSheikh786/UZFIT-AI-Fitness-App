@@ -2,16 +2,24 @@ package com.uzfit.app.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Base64;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.Random;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Locale;
+
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 /**
- * Manages user session, simulated auth accounts, profile info, and app preferences
- * using Android SharedPreferences (Assignment 2 & Assignment 4A).
+ * Manages local demo accounts, session state, profile information and preferences.
+ *
+ * Authentication remains local/demo-only; this is not a replacement for a
+ * trusted server-side identity provider.
  */
 public class SessionManager {
     private static final String PREF_NAME = "uzfit_shared_prefs";
@@ -29,16 +37,26 @@ public class SessionManager {
     private static final String KEY_ACCOUNTS_JSON = "registered_accounts_json";
     private static final String KEY_RESET_EMAIL = "pending_reset_email";
     private static final String KEY_RESET_CODE = "pending_reset_code";
+    private static final String KEY_RESET_EXPIRES_AT = "pending_reset_expires_at";
+    private static final String KEY_RESET_ATTEMPTS = "pending_reset_attempts";
     private static final String KEY_FAVORITE_EXERCISES = "favorite_exercises";
+
+    private static final int PBKDF2_ITERATIONS = 210_000;
+    private static final int SALT_BYTES = 16;
+    private static final int HASH_BYTES = 32;
+    private static final long RESET_CODE_TTL_MS = 10 * 60 * 1000L;
+    private static final int MAX_RESET_ATTEMPTS = 5;
 
     public static final String DEFAULT_API_BASE_URL = "http://10.0.2.2:3000/api";
     public static final String DEMO_EMAIL = "demo@uzfit.app";
     public static final String DEMO_PASS = "uzfit1234";
 
     private final SharedPreferences prefs;
+    private final SecureRandom secureRandom = new SecureRandom();
 
     public SessionManager(Context context) {
-        this.prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        this.prefs = context.getApplicationContext()
+                .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         ensureDemoAccountExists();
     }
 
@@ -54,12 +72,14 @@ public class SessionManager {
             JSONObject demo = new JSONObject();
             demo.put("name", "Uzair Demo");
             demo.put("email", DEMO_EMAIL);
-            demo.put("password", DEMO_PASS);
+            demo.put("passwordSalt", createSalt());
+            demo.put("passwordHash", hashPassword(DEMO_PASS, demo.getString("passwordSalt")));
+            demo.put("passwordIterations", PBKDF2_ITERATIONS);
             demo.put("goal", "Strength & Form Mastery");
             accounts.put(demo);
             prefs.edit().putString(KEY_ACCOUNTS_JSON, accounts.toString()).apply();
-        } catch (JSONException ignored) {
-            // Safe fallback
+        } catch (JSONException | RuntimeException ignored) {
+            // Keep the app usable if secure password setup is unavailable.
         }
     }
 
@@ -72,12 +92,59 @@ public class SessionManager {
         }
     }
 
+    private String createSalt() {
+        byte[] salt = new byte[SALT_BYTES];
+        secureRandom.nextBytes(salt);
+        return Base64.encodeToString(salt, Base64.NO_WRAP);
+    }
+
+    private String hashPassword(String password, String saltText) {
+        PBEKeySpec spec = null;
+        try {
+            byte[] salt = Base64.decode(saltText, Base64.NO_WRAP);
+            spec = new PBEKeySpec(password.toCharArray(), salt,
+                    PBKDF2_ITERATIONS, HASH_BYTES * 8);
+            byte[] hash = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
+                    .generateSecret(spec).getEncoded();
+            return Base64.encodeToString(hash, Base64.NO_WRAP);
+        } catch (Exception e) {
+            throw new IllegalStateException("Password hashing is unavailable", e);
+        } finally {
+            if (spec != null) {
+                spec.clearPassword();
+            }
+        }
+    }
+
+    private boolean passwordMatches(JSONObject account, String password) {
+        String salt = account.optString("passwordSalt", "");
+        String expected = account.optString("passwordHash", "");
+        if (salt.isEmpty() || expected.isEmpty()) {
+            return false;
+        }
+        try {
+            byte[] actualBytes = Base64.decode(hashPassword(password, salt), Base64.NO_WRAP);
+            byte[] expectedBytes = Base64.decode(expected, Base64.NO_WRAP);
+            return MessageDigest.isEqual(actualBytes, expectedBytes);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private void storePassword(JSONObject account, String password) throws JSONException {
+        String salt = createSalt();
+        account.remove("password");
+        account.put("passwordSalt", salt);
+        account.put("passwordHash", hashPassword(password, salt));
+        account.put("passwordIterations", PBKDF2_ITERATIONS);
+    }
+
     /**
-     * Registers a new simulated local user in SharedPreferences.
-     * Returns false if the email already exists.
+     * Registers a simulated local demo user. Passwords are stored as salted
+     * PBKDF2 hashes, not plaintext. Returns false when the email already exists.
      */
     public boolean registerAccount(String name, String email, String password, String goal) {
-        String cleanEmail = email.trim().toLowerCase();
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
         JSONArray accounts = getAccountsArray();
         for (int i = 0; i < accounts.length(); i++) {
             JSONObject obj = accounts.optJSONObject(i);
@@ -89,7 +156,7 @@ public class SessionManager {
             JSONObject account = new JSONObject();
             account.put("name", name.trim());
             account.put("email", cleanEmail);
-            account.put("password", password);
+            storePassword(account, password);
             account.put("goal", goal);
             accounts.put(account);
 
@@ -101,22 +168,41 @@ public class SessionManager {
                     .putString(KEY_GOAL, goal)
                     .apply();
             return true;
-        } catch (JSONException e) {
+        } catch (JSONException | RuntimeException e) {
             return false;
         }
     }
 
     /**
-     * Authenticates user against local SharedPreferences accounts.
+     * Authenticates a local demo account. Existing legacy plaintext records are
+     * upgraded to salted PBKDF2 hashes after a successful login.
      */
     public boolean login(String email, String password) {
-        String cleanEmail = email.trim().toLowerCase();
+        if (email == null || password == null) return false;
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
         JSONArray accounts = getAccountsArray();
         for (int i = 0; i < accounts.length(); i++) {
             JSONObject obj = accounts.optJSONObject(i);
-            if (obj != null
-                    && cleanEmail.equalsIgnoreCase(obj.optString("email"))
-                    && password.equals(obj.optString("password"))) {
+            if (obj == null || !cleanEmail.equalsIgnoreCase(obj.optString("email"))) {
+                continue;
+            }
+
+            boolean matches;
+            if (!obj.optString("passwordHash", "").isEmpty()) {
+                matches = passwordMatches(obj, password);
+            } else {
+                matches = password.equals(obj.optString("password"));
+                if (matches) {
+                    try {
+                        storePassword(obj, password);
+                        prefs.edit().putString(KEY_ACCOUNTS_JSON, accounts.toString()).apply();
+                    } catch (JSONException | RuntimeException e) {
+                        return false;
+                    }
+                }
+            }
+
+            if (matches) {
                 prefs.edit()
                         .putBoolean(KEY_LOGGED_IN, true)
                         .putString(KEY_NAME, obj.optString("name", "Athlete"))
@@ -125,15 +211,18 @@ public class SessionManager {
                         .apply();
                 return true;
             }
+            return false;
         }
         return false;
     }
 
     /**
-     * Generates a 6-digit simulated password reset code for Forgot Password demo flow.
+     * Generates a six-digit local demo reset code. No email is sent.
+     * Codes expire after ten minutes and allow at most five verification attempts.
      */
     public String createResetCode(String email) {
-        String cleanEmail = email.trim().toLowerCase();
+        if (email == null) return null;
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
         JSONArray accounts = getAccountsArray();
         boolean exists = false;
         for (int i = 0; i < accounts.length(); i++) {
@@ -143,44 +232,75 @@ public class SessionManager {
                 break;
             }
         }
-        if (!exists) {
-            return null;
-        }
-        String code = String.valueOf(100000 + new Random().nextInt(900000));
+        if (!exists) return null;
+
+        String code = String.format(Locale.US, "%06d", secureRandom.nextInt(1_000_000));
         prefs.edit()
                 .putString(KEY_RESET_EMAIL, cleanEmail)
                 .putString(KEY_RESET_CODE, code)
+                .putLong(KEY_RESET_EXPIRES_AT, System.currentTimeMillis() + RESET_CODE_TTL_MS)
+                .putInt(KEY_RESET_ATTEMPTS, 0)
                 .apply();
         return code;
     }
 
     /**
-     * Validates reset code and updates the user's password in SharedPreferences.
+     * Validates the local demo reset code and replaces the password hash.
      */
     public boolean resetPassword(String code, String newPassword) {
+        if (code == null || newPassword == null || newPassword.length() < 6) return false;
+
         String savedCode = prefs.getString(KEY_RESET_CODE, "");
         String resetEmail = prefs.getString(KEY_RESET_EMAIL, "");
-        if (savedCode.isEmpty() || resetEmail.isEmpty() || !savedCode.equals(code.trim())) {
+        long expiresAt = prefs.getLong(KEY_RESET_EXPIRES_AT, 0L);
+        int attempts = prefs.getInt(KEY_RESET_ATTEMPTS, 0);
+
+        if (savedCode.isEmpty() || resetEmail.isEmpty()
+                || System.currentTimeMillis() > expiresAt || attempts >= MAX_RESET_ATTEMPTS) {
+            clearResetState();
             return false;
         }
+
+        if (!savedCode.equals(code.trim())) {
+            int nextAttempts = attempts + 1;
+            if (nextAttempts >= MAX_RESET_ATTEMPTS) {
+                clearResetState();
+            } else {
+                prefs.edit().putInt(KEY_RESET_ATTEMPTS, nextAttempts).apply();
+            }
+            return false;
+        }
+
         JSONArray accounts = getAccountsArray();
         try {
             for (int i = 0; i < accounts.length(); i++) {
                 JSONObject obj = accounts.optJSONObject(i);
                 if (obj != null && resetEmail.equalsIgnoreCase(obj.optString("email"))) {
-                    obj.put("password", newPassword);
+                    storePassword(obj, newPassword);
                     prefs.edit()
                             .putString(KEY_ACCOUNTS_JSON, accounts.toString())
-                            .remove(KEY_RESET_CODE)
                             .remove(KEY_RESET_EMAIL)
+                            .remove(KEY_RESET_CODE)
+                            .remove(KEY_RESET_EXPIRES_AT)
+                            .remove(KEY_RESET_ATTEMPTS)
                             .apply();
                     return true;
                 }
             }
-        } catch (JSONException ignored) {
+        } catch (JSONException | RuntimeException ignored) {
             return false;
         }
+        clearResetState();
         return false;
+    }
+
+    private void clearResetState() {
+        prefs.edit()
+                .remove(KEY_RESET_EMAIL)
+                .remove(KEY_RESET_CODE)
+                .remove(KEY_RESET_EXPIRES_AT)
+                .remove(KEY_RESET_ATTEMPTS)
+                .apply();
     }
 
     public boolean isLoggedIn() {
