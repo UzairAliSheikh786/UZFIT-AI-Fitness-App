@@ -147,10 +147,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_WORKOUTS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_HISTORY);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_PROGRESS);
-        onCreate(db);
+        // Preserve user workout and progress data during upgrades.
+        // Add explicit, versioned ALTER TABLE migrations here when the schema changes;
+        // never drop user tables as a generic upgrade strategy.
     }
 
     public long insertWorkout(String title, String exerciseName, String category,
@@ -159,6 +158,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         String now = currentDateString();
         int estCalories = Math.max(10, durationMin * 6);
+        long workoutId = -1L;
 
         ContentValues cv = new ContentValues();
         cv.put(COL_TITLE, title);
@@ -171,7 +171,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(COL_ROM, avgRomDeg);
         cv.put(COL_NOTES, notes);
         cv.put(COL_CREATED_AT, now);
-        long id = db.insert(TABLE_WORKOUTS, null, cv);
 
         ContentValues hv = new ContentValues();
         hv.put(COL_HIST_EXERCISE, exerciseName);
@@ -179,9 +178,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         hv.put(COL_HIST_REPS, reps);
         hv.put(COL_HIST_ROM, avgRomDeg);
         hv.put(COL_HIST_DATE, now);
-        db.insert(TABLE_HISTORY, null, hv);
 
-        return id;
+        db.beginTransaction();
+        try {
+            workoutId = db.insert(TABLE_WORKOUTS, null, cv);
+            if (workoutId < 0) return -1L;
+
+            long historyId = db.insert(TABLE_HISTORY, null, hv);
+            if (historyId < 0) return -1L;
+
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return workoutId;
     }
 
     public List<WorkoutRecord> getAllWorkouts() {
