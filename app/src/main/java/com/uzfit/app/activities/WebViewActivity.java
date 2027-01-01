@@ -27,7 +27,6 @@ import com.uzfit.app.R;
 public class WebViewActivity extends AppCompatActivity {
 
     public static final String DEFAULT_LOCAL_GUIDE = "file:///android_asset/uzfit_info.html";
-    private static final String LOCAL_ASSET_PREFIX = "file:///android_asset/";
 
     private WebView webView;
     private EditText etUrl;
@@ -113,7 +112,7 @@ public class WebViewActivity extends AppCompatActivity {
     private boolean isAllowedUrl(String rawUrl) {
         if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
         try {
-            if (rawUrl.startsWith(LOCAL_ASSET_PREFIX)) return true;
+            if (DEFAULT_LOCAL_GUIDE.equals(rawUrl)) return true;
             Uri uri = Uri.parse(rawUrl);
             return "https".equalsIgnoreCase(uri.getScheme())
                     && uri.getHost() != null
